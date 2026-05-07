@@ -1,0 +1,35 @@
+{
+  "name": "wpc-vpn",
+  "version": "1.0.0",
+  "description": "WPC VPN — Geometry Dash styled one-click full-device WARP tunnel",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder",
+    "build:mac": "electron-builder --mac"
+  },
+  "author": "hlehman27",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^32.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "com.hlehman27.wpcvpn",
+    "productName": "WPC VPN",
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "mac": {
+      "category": "public.app-category.utilities",
+      "icon": "build/icon.icns",
+      "target": [
+        { "target": "dmg", "arch": ["arm64", "x64"] }
+      ]
+    },
+    "dmg": {
+      "icon": "build/icon.icns"
+    }
+  }
+}

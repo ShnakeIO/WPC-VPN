@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>WPC VPN</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="bg-glow"></div>
+
+  <header class="titlebar">
+    <div class="logo">
+      <span class="cube"></span>
+      <span class="brand">WPC <em>VPN</em></span>
+    </div>
+    <div class="ver">v1.0</div>
+  </header>
+
+  <main>
+    <section class="stage">
+      <div class="status-pill" id="statusPill">
+        <span class="dot"></span>
+        <span id="statusText">CHECKING…</span>
+      </div>
+
+      <button id="powerBtn" class="power off" aria-label="Toggle VPN">
+        <span class="ring"></span>
+        <span class="core">
+          <svg viewBox="0 0 24 24" width="64" height="64" aria-hidden="true">
+            <path d="M12 3v9" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/>
+            <path d="M5.5 7a8 8 0 1 0 13 0" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/>
+          </svg>
+        </span>
+        <span class="label" id="powerLabel">CONNECT</span>
+      </button>
+
+      <div class="hint" id="hint">Tap the cube to start the tunnel</div>
+    </section>
+
+    <section class="meters">
+      <div class="meter">
+        <div class="meter-label">HOMEBREW</div>
+        <div class="meter-val" id="brewVal">—</div>
+      </div>
+      <div class="meter">
+        <div class="meter-label">WARP</div>
+        <div class="meter-val" id="warpVal">—</div>
+      </div>
+      <div class="meter">
+        <div class="meter-label">TUNNEL</div>
+        <div class="meter-val" id="tunVal">—</div>
+      </div>
+    </section>
+
+    <section class="console" id="console" aria-live="polite"></section>
+  </main>
+
+  <footer>
+    <button class="ghost" id="setupBtn">AUTO‑SETUP</button>
+    <button class="ghost" id="clearBtn">CLEAR LOG</button>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
