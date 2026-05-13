@@ -1,8 +1,16 @@
-const { app, BrowserWindow, ipcMain, shell, dialog } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, dialog, net } = require('electron');
 const { spawn, execFile } = require('child_process');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
+
+const GD_STEAM_APPID = 322170;
+const QUICK_LAUNCH = {
+  'geometry-dash': `steam://rungameid/${GD_STEAM_APPID}`,
+  'steam': 'steam://open/main',
+  'discord': 'discord://',
+  'roblox': 'roblox://',
+};
 
 const WARP_CLI_CANDIDATES = [
   '/Applications/Cloudflare WARP.app/Contents/Resources/warp-cli',
@@ -21,7 +29,7 @@ let pollTimer = null;
 function createWindow() {
   mainWindow = new BrowserWindow({
     width: 520,
-    height: 720,
+    height: 900,
     resizable: false,
     titleBarStyle: 'hiddenInset',
     backgroundColor: '#0a0028',
@@ -227,6 +235,38 @@ ipcMain.handle('disconnect', async () => {
 
 ipcMain.handle('open-external', async (_e, url) => {
   shell.openExternal(url);
+});
+
+ipcMain.handle('launch', async (_e, key) => {
+  const url = QUICK_LAUNCH[key];
+  if (!url) return { ok: false, error: 'unknown launcher: ' + key };
+  try {
+    await shell.openExternal(url);
+    log(`Launched ${key}`);
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, error: e.message };
+  }
+});
+
+ipcMain.handle('trace', async () => {
+  return new Promise((resolve) => {
+    const req = net.request({ method: 'GET', url: 'https://www.cloudflare.com/cdn-cgi/trace' });
+    let body = '';
+    req.on('response', (res) => {
+      res.on('data', (chunk) => { body += chunk.toString(); });
+      res.on('end', () => {
+        const out = {};
+        body.split('\n').forEach((line) => {
+          const i = line.indexOf('=');
+          if (i > 0) out[line.slice(0, i)] = line.slice(i + 1);
+        });
+        resolve({ ok: true, data: out });
+      });
+    });
+    req.on('error', (err) => resolve({ ok: false, error: err.message }));
+    req.end();
+  });
 });
 
 function startPolling() {

@@ -12,6 +12,15 @@ const clearBtn   = document.getElementById('clearBtn');
 
 let connected = false;
 let busy = false;
+let sessionStart = null;
+let traceTimer = null;
+
+const statIp   = document.getElementById('statIp');
+const statLoc  = document.getElementById('statLoc');
+const statWarp = document.getElementById('statWarp');
+const statColo = document.getElementById('statColo');
+const sessionTime = document.getElementById('sessionTime');
+const launchButtons = document.querySelectorAll('[data-key]');
 
 function setMeter(el, text, cls) {
   el.textContent = text;
@@ -44,7 +53,12 @@ function applyStatus(s) {
   setMeter(warpVal, s.installed ? 'READY' : 'MISSING', s.installed ? 'ok' : 'bad');
   if (s.connected) {
     setMeter(tunVal, 'ACTIVE', 'ok');
+    const wasConnected = connected;
     connected = true;
+    if (!wasConnected) {
+      sessionStart = Date.now();
+      startTraceLoop();
+    }
     if (!busy) {
       setPill('on', 'TUNNEL ACTIVE');
       setPower('on');
@@ -54,6 +68,9 @@ function applyStatus(s) {
   } else {
     setMeter(tunVal, 'OFFLINE', 'bad');
     connected = false;
+    sessionStart = null;
+    stopTraceLoop();
+    resetStats();
     if (!busy) {
       setPill('off', s.installed ? 'STANDBY' : 'NOT INSTALLED');
       setPower('off');
@@ -63,7 +80,63 @@ function applyStatus(s) {
         : 'Tap CONNECT — we’ll install everything';
     }
   }
+  launchButtons.forEach((b) => { b.disabled = !connected; });
 }
+
+function resetStats() {
+  statIp.textContent = '—';   statIp.className = 'v';
+  statLoc.textContent = '—';  statLoc.className = 'v';
+  statWarp.textContent = '—'; statWarp.className = 'v';
+  statColo.textContent = '—'; statColo.className = 'v';
+  sessionTime.textContent = '00:00';
+}
+
+async function refreshTrace() {
+  try {
+    const r = await window.wpc.trace();
+    if (!r.ok || !r.data) return;
+    const d = r.data;
+    statIp.textContent = d.ip || '—';
+    statIp.className = 'v ok';
+    statLoc.textContent = d.loc || '—';
+    statLoc.className = 'v ok';
+    const warpOn = d.warp === 'on' || d.warp === 'plus';
+    statWarp.textContent = warpOn ? 'ON' : (d.warp || 'OFF').toUpperCase();
+    statWarp.className = 'v ' + (warpOn ? 'ok' : 'bad');
+    statColo.textContent = d.colo || '—';
+    statColo.className = 'v ok';
+  } catch (_) {}
+}
+
+function startTraceLoop() {
+  refreshTrace();
+  if (traceTimer) clearInterval(traceTimer);
+  traceTimer = setInterval(refreshTrace, 10000);
+}
+function stopTraceLoop() {
+  if (traceTimer) { clearInterval(traceTimer); traceTimer = null; }
+}
+
+setInterval(() => {
+  if (!sessionStart) return;
+  const s = Math.floor((Date.now() - sessionStart) / 1000);
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = s % 60;
+  const pad = (n) => String(n).padStart(2, '0');
+  sessionTime.textContent = h > 0
+    ? `${h}:${pad(m)}:${pad(sec)}`
+    : `${pad(m)}:${pad(sec)}`;
+}, 1000);
+
+launchButtons.forEach((btn) => {
+  btn.addEventListener('click', async () => {
+    if (btn.disabled) return;
+    const key = btn.dataset.key;
+    const r = await window.wpc.launch(key);
+    if (!r.ok) logLine('Launch failed: ' + r.error, true);
+  });
+});
 
 async function refresh() {
   try {
