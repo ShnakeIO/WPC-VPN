@@ -180,5 +180,59 @@ clearBtn.addEventListener('click', () => { consoleEl.innerHTML = ''; });
 window.wpc.onLog((p) => logLine(p.msg, /error/i.test(p.msg)));
 window.wpc.onStatus((s) => { if (!busy) applyStatus(s); });
 
+// ── Update banner wiring ────────────────────────────────────
+const updateBanner       = document.getElementById('updateBanner');
+const updateText         = document.getElementById('updateText');
+const updateInstallBtn   = document.getElementById('updateInstall');
+const updateDismissBtn   = document.getElementById('updateDismiss');
+const updateProgressWrap = document.getElementById('updateProgressWrap');
+const updateBarFill      = document.getElementById('updateBarFill');
+const updatePct          = document.getElementById('updatePct');
+const updateCheckBtn     = document.getElementById('updateCheckBtn');
+
+function showUpdate(info) {
+  updateText.textContent = `New version ${info.latest} available (you have ${info.current})`;
+  updateBanner.classList.remove('hidden');
+}
+function hideUpdate() { updateBanner.classList.add('hidden'); }
+
+window.wpc.onUpdateAvailable((info) => showUpdate(info));
+window.wpc.onUpdateNone((info) => {
+  logLine(`You're on the latest version (${info.current}).`);
+});
+window.wpc.onUpdateProgress((p) => {
+  updateProgressWrap.classList.remove('hidden');
+  updateInstallBtn.disabled = true;
+  updateInstallBtn.textContent = 'DOWNLOADING…';
+  if (p.total) {
+    const pct = Math.min(100, Math.floor((p.received / p.total) * 100));
+    updateBarFill.style.width = pct + '%';
+    updatePct.textContent = pct + '%';
+  } else {
+    updatePct.textContent = `${Math.floor(p.received / (1024 * 1024))} MB`;
+  }
+});
+window.wpc.onUpdateApplying(() => {
+  updateInstallBtn.textContent = 'INSTALLING…';
+  updateBarFill.style.width = '100%';
+  updatePct.textContent = 'Applying — relaunching shortly…';
+});
+window.wpc.onUpdateError((e) => {
+  logLine('Update error: ' + e.error, true);
+  updateInstallBtn.disabled = false;
+  updateInstallBtn.textContent = 'RETRY';
+});
+
+updateInstallBtn.addEventListener('click', async () => {
+  updateInstallBtn.disabled = true;
+  updateInstallBtn.textContent = 'STARTING…';
+  await window.wpc.installUpdate();
+});
+updateDismissBtn.addEventListener('click', hideUpdate);
+updateCheckBtn.addEventListener('click', async () => {
+  logLine('Checking for updates…');
+  await window.wpc.checkUpdate();
+});
+
 refresh();
 setInterval(() => { if (!busy) refresh(); }, 5000);

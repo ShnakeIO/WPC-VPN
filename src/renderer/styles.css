@@ -244,6 +244,99 @@ main {
 .meter-val.bad   { color: var(--danger); }
 .meter-val.warn  { color: var(--neon-yellow); }
 
+/* ── Update banner ───────────────────────────────────────── */
+.update-banner {
+  position: relative;
+  z-index: 3;
+  margin: 0 14px;
+  background: linear-gradient(90deg, rgba(255,46,196,0.35), rgba(0,212,255,0.35));
+  border: 2px solid var(--neon-pink);
+  border-radius: 10px;
+  padding: 10px 12px;
+  box-shadow: 0 0 24px rgba(255,46,196,0.45);
+  animation: update-pop 0.35s ease-out;
+}
+.update-banner.hidden { display: none; }
+@keyframes update-pop {
+  from { transform: translateY(-12px); opacity: 0; }
+  to   { transform: translateY(0);     opacity: 1; }
+}
+.update-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.update-tag {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  background: var(--neon-pink);
+  color: #1a0040;
+  padding: 4px 6px;
+  border-radius: 4px;
+  letter-spacing: 0.18em;
+  text-shadow: none;
+}
+.update-text {
+  flex: 1;
+  font-family: 'Russo One', sans-serif;
+  font-size: 13px;
+  color: #fff;
+  text-shadow: 0 0 6px rgba(255,46,196,0.7);
+}
+.update-btn {
+  background: var(--neon-green);
+  color: #04140a;
+  border: none;
+  border-radius: 6px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  padding: 8px 12px;
+  cursor: pointer;
+  letter-spacing: 0.12em;
+  box-shadow: 0 0 12px rgba(57,255,122,0.6);
+  transition: transform 0.1s ease;
+}
+.update-btn:hover { transform: scale(1.05); }
+.update-btn:active { transform: scale(0.97); }
+.update-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.update-x {
+  background: transparent;
+  border: none;
+  color: #fff;
+  font-size: 18px;
+  cursor: pointer;
+  opacity: 0.7;
+  padding: 0 4px;
+}
+.update-x:hover { opacity: 1; }
+
+.update-progress { margin-top: 10px; }
+.update-progress.hidden { display: none; }
+.update-bar {
+  height: 8px;
+  background: rgba(0,0,0,0.5);
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.2);
+}
+.update-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--neon-green), var(--neon-blue), var(--neon-pink));
+  background-size: 200% 100%;
+  animation: update-shimmer 1.5s linear infinite;
+  transition: width 0.2s ease;
+}
+@keyframes update-shimmer { to { background-position: 200% 0; } }
+.update-pct {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  color: var(--ink-dim);
+  margin-top: 4px;
+  text-align: right;
+  letter-spacing: 0.12em;
+}
+
 /* ── Stats panel ─────────────────────────────────────────── */
 .stats {
   margin: 6px 0 14px;

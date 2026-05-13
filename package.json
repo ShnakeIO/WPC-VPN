@@ -1,6 +1,6 @@
 {
   "name": "wpc-vpn",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "WPC VPN — Geometry Dash styled one-click full-device WARP tunnel",
   "main": "src/main.js",
   "scripts": {

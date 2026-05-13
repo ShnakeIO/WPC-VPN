@@ -3,6 +3,7 @@ const { spawn, execFile } = require('child_process');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
+const updater = require('./updater');
 
 const GD_STEAM_APPID = 322170;
 const QUICK_LAUNCH = {
@@ -53,6 +54,9 @@ app.whenReady().then(() => {
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });
+  // Auto-check for updates 4s after startup, then every 6h.
+  setTimeout(() => runAutoUpdateCheck(false), 4000);
+  setInterval(() => runAutoUpdateCheck(false), 6 * 60 * 60 * 1000);
 });
 
 app.on('window-all-closed', async () => {
@@ -267,6 +271,63 @@ ipcMain.handle('trace', async () => {
     req.on('error', (err) => resolve({ ok: false, error: err.message }));
     req.end();
   });
+});
+
+// ── Auto-update ─────────────────────────────────────────────────
+
+let updateInFlight = false;
+let lastUpdateInfo = null;
+
+async function runAutoUpdateCheck(userTriggered) {
+  if (updateInFlight) return;
+  try {
+    const info = await updater.checkForUpdate();
+    if (info.available) {
+      lastUpdateInfo = info;
+      log(`Update available: ${info.latest} (current ${info.current})`);
+      send('update-available', info);
+    } else if (userTriggered) {
+      send('update-none', { current: info.current, latest: info.latest });
+    }
+  } catch (e) {
+    if (userTriggered) log('Update check failed: ' + e.message);
+  }
+}
+
+ipcMain.handle('check-update', async () => {
+  await runAutoUpdateCheck(true);
+  return { ok: true, info: lastUpdateInfo };
+});
+
+ipcMain.handle('install-update', async () => {
+  if (updateInFlight) return { ok: false, error: 'already in progress' };
+  if (!lastUpdateInfo || !lastUpdateInfo.available) {
+    return { ok: false, error: 'no update available' };
+  }
+  updateInFlight = true;
+  const info = lastUpdateInfo;
+  const dest = path.join(os.tmpdir(), info.name || `WPC-VPN-update-${Date.now()}.dmg`);
+  try {
+    log(`Downloading update ${info.latest}…`);
+    send('update-progress', { received: 0, total: info.size || 0 });
+    await updater.downloadDmg(info.url, dest, (p) => {
+      send('update-progress', p);
+    });
+    log('Download complete. Applying update…');
+    send('update-applying', {});
+    // Before applying, gracefully disconnect WARP so the new process can take over cleanly.
+    try {
+      const cli = findWarpCli();
+      if (cli) await runCli(cli, ['disconnect'], 5000);
+    } catch (_) {}
+    await updater.applyUpdate(dest, (m) => send('log', m));
+    return { ok: true };
+  } catch (e) {
+    updateInFlight = false;
+    log('Update failed: ' + e.message);
+    send('update-error', { error: e.message });
+    return { ok: false, error: e.message };
+  }
 });
 
 function startPolling() {

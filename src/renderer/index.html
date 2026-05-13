@@ -18,6 +18,19 @@
     <div class="ver">v1.0</div>
   </header>
 
+  <div class="update-banner hidden" id="updateBanner">
+    <div class="update-row">
+      <span class="update-tag">UPDATE</span>
+      <span class="update-text" id="updateText">New version available</span>
+      <button class="update-btn" id="updateInstall">INSTALL</button>
+      <button class="update-x" id="updateDismiss" aria-label="Dismiss">×</button>
+    </div>
+    <div class="update-progress hidden" id="updateProgressWrap">
+      <div class="update-bar"><div class="update-bar-fill" id="updateBarFill"></div></div>
+      <div class="update-pct" id="updatePct">0%</div>
+    </div>
+  </div>
+
   <main>
     <section class="stage">
       <div class="status-pill" id="statusPill">
@@ -86,6 +99,7 @@
 
   <footer>
     <button class="ghost" id="setupBtn">AUTO‑SETUP</button>
+    <button class="ghost" id="updateCheckBtn">CHECK UPDATE</button>
     <button class="ghost" id="clearBtn">CLEAR LOG</button>
   </footer>
 
